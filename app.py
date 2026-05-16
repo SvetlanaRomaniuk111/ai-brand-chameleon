@@ -73,7 +73,7 @@ LANG_PACK = {
 # --- 3. КАТАЛОГ ТОВАРІВ ---
 catalog = {
     "Chair": {
-        "price": "$450",
+        "price": "$650",
         "images": {
             "Default": "assets/chair_white.jpg",
             "West": "assets/chair_west.jpg",
@@ -82,7 +82,7 @@ catalog = {
         }
     },
     "Table": {
-        "price": "$850",
+        "price": "$350",
         "images": {
             "Default": "assets/table_white.jpg",
             "West": "assets/table_west.jpg",
@@ -207,7 +207,7 @@ with st.sidebar:
 
             st.session_state.current_description = call_llama(
                 f"You are an expert copywriter fluent in {ai_lang_instruction}.",
-                f"Write exactly 3 sentences describing the benefits of {prod_name_for_ai} for a customer who loves {seg_text} style. Write strictly in {ai_lang_instruction}. No characters from other languages."
+                f"Write exactly 2 sentences describing the benefits of {prod_name_for_ai} for a customer who loves {seg_text} style. Write strictly in {ai_lang_instruction}. No characters from other languages."
             )
 
             st.session_state.current_bot_msg = call_llama(
