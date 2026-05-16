@@ -1,298 +1,251 @@
 import streamlit as st
-import os
 import random
+import os
 from dotenv import load_dotenv
 from groq import Groq
 
-load_dotenv()
-
 # --- 1. КОНФІГУРАЦІЯ ---
-st.set_page_config(page_title="AI Brand Chameleon", layout="wide")
+st.set_page_config(
+    page_title="AI Brand Chameleon",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+load_dotenv()
+client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 PROJECT_NAME = "AI Brand Chameleon"
 
-st.markdown(f"""
-    <style>
-    /* Прибираємо відступи контейнера */
-    .block-container {{
-        padding-top: 1.5rem;
-        padding-bottom: 0rem;
-    }}
-    /* Зменшуємо відстань між елементами (віджетами) */
-    [data-testid="stVerticalBlock"] {{
-        gap: 0.5rem;
-    }}
-    .stApp {{ background-color: #fcfaf8; }}
-    h1, h2, h3 {{ 
-        font-family: 'Playfair Display', serif; 
-        color: #2c3e50;
-        margin-bottom: 0.5rem;
-    }}
-    div.stButton > button:first-child {{
-        background-color: #2c3e50; color: white; border-radius: 0px; font-weight: bold;
-    }}
-    </style>
-    """, unsafe_allow_html=True)
-
-# --- 2. ПІДКЛЮЧЕННЯ GROQ ---
-api_key = os.getenv("GROQ_API_KEY")
-
-
-def call_llama(system_prompt, user_prompt):
-    if not api_key: return "Помилка: Ключ не знайдено."
-    try:
-        client = Groq(api_key=api_key)
-        completion = client.chat.completions.create(
-            model="llama-3.1-8b-instant",
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt}
-            ]
-        )
-        return completion.choices[0].message.content
-    except Exception as e:
-        return f"Помилка ШІ: {str(e)}"
-
-
-# --- 3. AI ЛОГІКА (Детектив та Бот) ---
-def ai_detective_analysis(visitor):
-    v_id = visitor.get('id', '')
-
-    # Жорстка прив'язка до Tier на основі ID відвідувача
-    if "premium_west" in v_id:
-        return "Tier 1: Premium West"
-    elif "functional_east" in v_id:
-        return "Tier 2: Functional East"
-    elif "emerging_asia" in v_id:
-        return "Tier 3: Emerging Asia"
-
-    return "Tier 2: Functional East"
-
-
-def get_chameleon_bot_message(segment, product_name):
-    # Ключі тепер мають точно збігатися з результатами ai_detective_analysis
-    personas = {
-        "Tier 1: Premium West": {
-            "role": "Витончений консьєрж світового класу.",
-            "style": "Звертання 'Вельмишановний гостю', пиши дуже інтелігентно, акцентуй на ексклюзивності, статусі та бездоганній якості."
+# --- 2. МУЛЬТИМОВНИЙ СЛОВНИК ІНТЕРФЕЙСУ ---
+LANG_PACK = {
+    "UA": {
+        "store_title": "Розумний магазин",
+        "select_product": "Оберіть модель:",
+        "choose_title": "🛒 Вибір товару",
+        "price": "Ціна:",
+        "add_to_cart": "Додати у кошик",
+        "ai_consultant": "💬 ШІ-Консультант",
+        "waiting_sim": "🤖 Очікує початку симуляції візиту...",
+        "product_desc": "📖 Опис продукту",
+        "hint_text": "✨ Натисніть **'Зімітувати візит клієнта'** зліва, щоб побачити, як продукт виглядатиме в інтер'єрі.",
+        "sidebar_panel": "🕵️ Панель ШІ-Детектива",
+        "sidebar_caption": "Ця панель створена для демонстрації роботи алгоритму журі хакатону.",
+        "sim_button": "Зімітувати візит клієнта",
+        "analyzing": "Аналіз цифрового сліду...",
+        "visitor": "Покупець:",
+        "location": "Походження:",
+        "interest": "Інтерес:",
+        "detected_style": "Обраний стиль для сайту:",
+        "mode_caption": "Поточний режим відображення:",
+        "products": {
+            "Chair": "Дизайнерське крісло",
+            "Table": "Мінімалістичний стіл"
         },
-        "Tier 2: Functional East": {
-            "role": "Прогресивний європейський дизайнер.",
-            "style": "Пиши енергійно, використовуй емодзі, роби акцент на сучасному стилі, практичності та затишку вашої оселі."
+        "interests": ["Дзен-дизайн", "Функціональність", "Люксовий лофт"],
+        "countries": ["Токіо, Японія", "Берлін, Німеччина", "Мілан, Італія"]
+    },
+    "EN": {
+        "store_title": "Smart Store",
+        "select_product": "Select model:",
+        "choose_title": "🛒 Choose Item",
+        "price": "Price:",
+        "add_to_cart": "Add to Cart",
+        "ai_consultant": "💬 AI Assistant",
+        "waiting_sim": "🤖 Waiting for simulation to start...",
+        "product_desc": "📖 Product Description",
+        "hint_text": "✨ Click **'Simulate AI Visit'** on the left to see how the product looks inside the interior.",
+        "sidebar_panel": "🕵️ AI Detective Panel",
+        "sidebar_caption": "This panel is designed to demonstrate the algorithm to the hackathon jury.",
+        "sim_button": "Simulate AI Visit",
+        "analyzing": "Analyzing digital footprint...",
+        "visitor": "Visitor:",
+        "location": "Location:",
+        "interest": "Interest:",
+        "detected_style": "Selected style for site:",
+        "mode_caption": "Current display mode:",
+        "products": {
+            "Chair": "Designer Chair",
+            "Table": "Minimalist Table"
         },
-        "Tier 3: Emerging Asia": {
-            "role": "Гід по естетиці дзен.",
-            "style": "Пиши максимально лаконічно, спокійно. Акцентуй на гармонії простору, чистоті ліній та філософії менше — це більше."
-        }
+        "interests": ["Zen design", "Functionality", "Luxury loft"],
+        "countries": ["Tokyo, Japan", "Berlin, Germany", "Milan, Italy"]
     }
+}
 
-    # Використовуємо Tier 2 як запасний варіант, якщо сегмент не знайдено
-    config = personas.get(segment, personas["Tier 2: Functional East"])
-
-    system_msg = f"Ти — {config['role']}. {config['style']} Мова: Українська."
-    user_msg = f"Привітайся з клієнтом, який розглядає {product_name}. Напиши рівно 2-3 коротких речення."
-
-    return call_llama(system_msg, user_msg)
-
-
-# --- 4. ДАНІ ТА СТАН ---
+# --- 3. КАТАЛОГ ТОВАРІВ ---
 catalog = {
-    "Eames Lounge Chair": {
-        "price": "145 000 грн",
+    "Chair": {
+        "price": "$450",
         "images": {
-            "Tier 1: Premium West": "assets/chair_west.jpg",
-            "Tier 2: Functional East": "assets/chair_east.jpg",
-            "Tier 3: Emerging Asia": "assets/chair_asia.jpg"
-        },
-        "ai_prompts": {
-            "Tier 1: Premium West": "Luxurious penthouse, marble floors, golden hour sunlight, high-end art...",
-            "Tier 2: Functional East": "Modern city apartment, brick wall, cozy textures, morning natural light...",
-            "Tier 3: Emerging Asia": "Zen interior, tatami mats, paper sliding doors, delicate tree shadows..."
+            "Default": "assets/chair_white.jpg",
+            "West": "assets/chair_west.jpg",
+            "East": "assets/chair_east.jpg",
+            "Asia": "assets/chair_asia.jpg"
         }
     },
-    "Noguchi Coffee Table": {
-        "price": "65 000 грн",
+    "Table": {
+        "price": "$850",
         "images": {
-            "Tier 1: Premium West": "assets/table_west.jpg",
-            "Tier 2: Functional East": "assets/table_east.jpg",
-            "Tier 3: Emerging Asia": "assets/table_asia.jpg"
-        },
-        "ai_prompts": {
-            "Tier 1: Premium West": "Luxurious penthouse, marble floors, golden hour sunlight, high-end art...",
-            "Tier 2: Functional East": "Modern city apartment, brick wall, cozy textures, morning natural light...",
-            "Tier 3: Emerging Asia": "Zen interior, tatami mats, paper sliding doors, delicate tree shadows..."
+            "Default": "assets/table_white.jpg",
+            "West": "assets/table_west.jpg",
+            "East": "assets/table_east.jpg",
+            "Asia": "assets/table_asia.jpg"
         }
     }
 }
 
-simulated_visitors = [
-    # --- ТIER 1: PREMIUM WEST (Західна Європа, США, ОАЕ) ---
-    {
-        "id": "premium_west_1",
-        "name": "James (London, UK)",
-        "location": "London, Mayfair",
-        "device": "iPhone 15 Pro Max",
-        "last_searched": "Bespoke tailoring, luxury real estate"
-    },
-    {
-        "id": "premium_west_2",
-        "name": "Maximilian (Monaco)",
-        "location": "Monaco, Monte Carlo",
-        "device": "iPad Pro",
-        "last_searched": "Superyacht interiors, high-end watches"
-    },
-    {
-        "id": "premium_west_3",
-        "name": "Saeed (Dubai, UAE)",
-        "location": "Dubai, Palm Jumeirah",
-        "device": "iPhone 15 Pro",
-        "last_searched": "Penthouse furniture, exclusive club membership"
-    },
 
-    # --- TIER 2: FUNCTIONAL EAST (Східна Європа, Центральна Європа) ---
-    {
-        "id": "functional_east_1",
-        "name": "Олена (Kyiv, Ukraine)",
-        "location": "Kyiv, Pechersk",
-        "device": "MacBook Air",
-        "last_searched": "Modern apartment design, ergonomic chairs"
-    },
-    {
-        "id": "functional_east_2",
-        "name": "Marek (Warsaw, Poland)",
-        "location": "Warsaw, City Center",
-        "device": "Windows Laptop",
-        "last_searched": "Quality home office furniture, minimalist tech"
-    },
-    {
-        "id": "functional_east_3",
-        "name": "Klara (Prague, Czechia)",
-        "location": "Prague, Vinohrady",
-        "device": "iPhone 14",
-        "last_searched": "Sustainable materials, comfortable living room"
-    },
-
-    # --- TIER 3: EMERGING ASIA (Японія, Китай, Східна Азія) ---
-    {
-        "id": "emerging_asia_1",
-        "name": "Akira (Kyoto, Japan)",
-        "location": "Kyoto, Nakagyo",
-        "device": "Sony Xperia",
-        "last_searched": "Zen garden, Wabi-sabi aesthetics, tea ceremony"
-    },
-    {
-        "id": "emerging_asia_2",
-        "name": "Wei (Hangzhou, China)",
-        "location": "Hangzhou, West Lake",
-        "device": "Xiaomi 14 Ultra",
-        "last_searched": "Traditional Chinese minimalism, smart home art"
-    },
-    {
-        "id": "emerging_asia_3",
-        "name": "Hana (Seoul, South Korea)",
-        "location": "Seoul, Gangnam",
-        "device": "Samsung Galaxy S24",
-        "last_searched": "Compact functional design, modern aesthetic"
-    }
-]
-
-if 'user_segment' not in st.session_state:
-    st.session_state.user_segment = "Tier 2: Functional East"
-if 'current_product' not in st.session_state:
-    st.session_state.current_product = "Eames Lounge Chair"
-
-# --- 5. SIDEBAR ---
-st.sidebar.title(f"🦎 {PROJECT_NAME}")
-
-st.sidebar.subheader("📦 Select Product")
-# Користувач обирає товар, і ми запам'ятовуємо його назву
-selected_product_name = st.sidebar.selectbox("Product:", list(catalog.keys()))
-st.session_state.current_product = selected_product_name
-
-# Кнопка симуляції
-if st.sidebar.button("🕵️ AI Detective: Simulate Visit", use_container_width=True):
-    visitor = random.choice(simulated_visitors)
-    st.session_state.visitor_data = visitor
-
-    with st.sidebar.status("Analyzing footprint..."):
-        # 1. Визначаємо сегмент через ШІ
-        segment = ai_detective_analysis(visitor)
-        st.session_state.user_segment = segment
-
-        # 2. Беремо назву обраного товару для промпту
-        product_name = st.session_state.current_product
-
-        # 3. ГЕНЕРУЄМО ТЕКСТИ ОДИН РАЗ ТУТ І ЗБЕРІГАЄМО
-        st.session_state.current_description = call_llama(
-            # ЦЕЙ РЯДОК — System Prompt (Рольова інструкція):
-            f"You are a professional copywriter specialized in {segment} market.",
-            # ЦЕЙ РЯДОК — User Prompt (Завдання):
-            f"Write a 3-sentence description of {product_name} specifically for a {segment} audience. "
-            f"If it's Tier 1, focus on prestige. Tier 2 — on quality/comfort. Tier 3 — on harmony/design. "
-            f"Language: Ukrainian."
+# --- 4. ФУНКЦІЇ AI ---
+def call_llama(system_prompt, user_prompt):
+    try:
+        chat_completion = client.chat.completions.create(
+            messages=[{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}],
+            model="llama-3.3-70b-versatile",
         )
-        # Генеруємо привітання бота. ПЕРЕДАЄМО ДВА АРГУМЕНТИ: сегмент та назву товару
-        st.session_state.current_bot_msg = get_chameleon_bot_message(segment, product_name)
-    # Після того, як все зберегли в session_state — перезавантажуємо сторінку
-    st.rerun()
+        return chat_completion.choices[0].message.content
+    except Exception as e:
+        return f"AI Error: {e}"
 
-# st.sidebar.write("---")
 
-# --- CHAMELEON BRAND VOICE (ЗІ СКРОЛОМ) ---
-st.sidebar.subheader("💬 Brand Voice")
-# Додаємо фіксовану висоту, щоб бот не "з'їдав" місце на панелі
-with st.sidebar.container(height=180):
-    if 'current_bot_msg' in st.session_state:
-        # Використовуємо markdown замість chat_message, щоб текст завжди був угорі
-        st.write(st.session_state.current_bot_msg)
-    else:
-        st.caption("Готовий до спілкування...")
+# --- 5. SESSION STATE ---
+if 'lang' not in st.session_state:
+    st.session_state.lang = "UA"
+if 'image_mode' not in st.session_state:
+    st.session_state.image_mode = "Default"
+if 'user_segment_display' not in st.session_state:
+    st.session_state.user_segment_display = "Default"
+if 'visitor_data' not in st.session_state:
+    st.session_state.visitor_data = None
 
-# st.sidebar.write("---")
+T = LANG_PACK[st.session_state.lang]
 
-# --- СЕКЦІЯ DETECTED PROFILE (ЗАВЖДИ ВИДИМА) ---
-st.sidebar.subheader("🕵️ Detected Profile")
-st.sidebar.info(f"**Segment:** {st.session_state.user_segment}")
+# --- 6. ПІДГОТОВКА СТРУКТУРИ ЕКРАНУ (Критично для черговості Python!) ---
+# Спочатку малюємо верхній заголовок сайту
+st.title(f"🏠 {PROJECT_NAME} | {T['store_title']}")
 
-# Показуємо метадані (звідки запит), щоб журі бачило логіку
-if 'visitor_data' in st.session_state:
-    with st.sidebar.expander("📍 Visitor Metadata", expanded=True):
-        v = st.session_state.visitor_data
-        st.write(f"**Location:** {v['location']}")
-
-# Чекбокс дебагу тепер НЕ буде змінювати текст, бо ми його не перегенеруємо
-if st.sidebar.checkbox("Show AI Debug Info"):
-    if 'visitor_data' in st.session_state:
-        st.sidebar.write(st.session_state.visitor_data)
-
-# --- 6. ОСНОВНИЙ ІНТЕРФЕЙС ---
-st.title(f"🪑 {PROJECT_NAME} | Exclusive Collection")
-st.markdown("---")
-
-# Створюємо колонки
+# Створюємо колонки головного інтерфейсу
 col1, col2 = st.columns([1.1, 1.3], gap="medium")
-# Отримуємо дані вибраного товару
-product_data = catalog[st.session_state.current_product]
-current_segment = st.session_state.user_segment
 
 with col1:
-    images_map = product_data["images"]
-    # Якщо сегмент не знайдено, беремо Tier 2 як базовий
-    img_path = images_map.get(current_segment, images_map["Tier 2: Functional East"])
+    st.subheader(T["choose_title"])
+    # СУПЕР-ХАК: Оголошуємо селектбокс тут, на самому початку виконання коду сторінки!
+    # Тепер він виконається РАНІШЕ, ніж код бокової панелі з кнопкою симуляції
+    current_key = st.selectbox(
+        T["select_product"],
+        options=list(catalog.keys()),
+        format_func=lambda x: LANG_PACK[st.session_state.lang]["products"][x],
+        key="selected_item",
+        label_visibility="collapsed"
+    )
+
+# --- 7. СКИДАННЯ СТАНУ ПРИ ЗМІНІ ТОВАРУ ---
+if 'previous_product' not in st.session_state:
+    st.session_state.previous_product = current_key
+
+if st.session_state.previous_product != current_key:
+    st.session_state.previous_product = current_key
+    st.session_state.image_mode = "Default"
+    st.session_state.user_segment_display = "Default"
+    st.session_state.visitor_data = None
+    if 'current_description' in st.session_state:
+        del st.session_state.current_description
+    if 'current_bot_msg' in st.session_state:
+        del st.session_state.current_bot_msg
+    st.rerun()
+
+# --- 8. SIDEBAR (Тепер він 100% бачить правильний current_key розгорнутого коду!) ---
+with st.sidebar:
+    selected_lang = st.radio(
+        "🌐 Language / Мова",
+        options=["UA", "EN"],
+        index=0 if st.session_state.lang == "UA" else 1,
+        horizontal=True
+    )
+
+    if selected_lang != st.session_state.lang:
+        st.session_state.lang = selected_lang
+        st.session_state.image_mode = "Default"
+        st.session_state.user_segment_display = "Default"
+        st.session_state.visitor_data = None
+        if 'current_description' in st.session_state:
+            del st.session_state.current_description
+        if 'current_bot_msg' in st.session_state:
+            del st.session_state.current_bot_msg
+        st.rerun()
+
+    st.title(f"🦎 {PROJECT_NAME}")
+    st.write("---")
+    st.subheader(T["sidebar_panel"])
+    st.caption(T["sidebar_caption"])
+
+    if st.button(T["sim_button"], use_container_width=True, type="primary"):
+        idx = random.randint(0, 2)
+        visitor = {
+            "name": ["Yuki", "Alex", "Elena"][idx],
+            "loc_raw": ["Tokyo", "Berlin", "Milan"][idx],
+            "loc": T["countries"][idx],
+            "interest": T["interests"][idx]
+        }
+        st.session_state.visitor_data = visitor
+
+        with st.status(T["analyzing"]):
+            if "Tokyo" in visitor["loc_raw"]:
+                img_key = "Asia"
+                seg_text = "Tier 3: Emerging Asia"
+            elif "Berlin" in visitor["loc_raw"]:
+                img_key = "East"
+                seg_text = "Tier 2: Functional East"
+            else:
+                img_key = "West"
+                seg_text = "Tier 1: Premium West"
+
+            st.session_state.image_mode = img_key
+            st.session_state.user_segment_display = seg_text
+
+            # ШІ гарантовано бере Стіл, бо селектбокс відпрацював вище за кнопку!
+            prod_name_for_ai = T["products"][current_key]
+
+            ai_lang_instruction = "Ukrainian language кирилицею" if st.session_state.lang == "UA" else "English language"
+
+            st.session_state.current_description = call_llama(
+                f"You are an expert copywriter fluent in {ai_lang_instruction}.",
+                f"Write exactly 3 sentences describing the benefits of {prod_name_for_ai} for a customer who loves {seg_text} style. Write strictly in {ai_lang_instruction}. No characters from other languages."
+            )
+
+            st.session_state.current_bot_msg = call_llama(
+                f"You are a polite store assistant speaking {ai_lang_instruction}.",
+                f"Write exactly 1 short welcoming sentence for a customer looking at {prod_name_for_ai} in {seg_text} style. Language: {ai_lang_instruction}."
+            )
+        st.rerun()
+
+    if st.session_state.visitor_data:
+        v = st.session_state.visitor_data
+        st.info(
+            f"**{T['visitor']}** {v['name']}\n\n**{T['location']}** {v['loc']}\n\n**{T['interest']}** {v['interest']}")
+        st.success(f"**{T['detected_style']}**\n{st.session_state.user_segment_display}")
+
+# --- 9. ВІДОБРАЖЕННЯ ГРАФІКИ ТА ПРАВОЇ КОЛОНКИ ---
+with col1:
+    # Малюємо картинку (вона стоїть під селектбоксом, який ми оголосили в секції 6)
+    product_data = catalog[current_key]
+    img_path = product_data["images"].get(st.session_state.image_mode, product_data["images"]["Default"])
     st.image(img_path, use_container_width=True)
 
 with col2:
-    st.header(st.session_state.current_product)
-    st.markdown(f"### {product_data['price']}")
-    st.button("Add to Cart", width="stretch")
+    display_name = T["products"][current_key]
+    st.header(display_name)
+    st.markdown(f"### {T['price']} {product_data['price']}")
+    st.button(T["add_to_cart"], use_container_width=True)
 
-    st.markdown("---")
+    # BRAND VOICE
+    st.subheader(T["ai_consultant"])
+    if 'current_bot_msg' in st.session_state and st.session_state.image_mode != "Default":
+        st.chat_message("assistant").write(st.session_state.current_bot_msg)
+    else:
+        st.caption(T["waiting_sim"])
 
-    st.subheader("📖 Product Description")
-    # Висота контейнера 160-180px ідеальна для 3 речень без скролу
-    with st.container(height=170):
-        if 'current_description' in st.session_state:
-            st.write(st.session_state.current_description)
-        else:
-            st.write("✨ Натисніть 'Simulate Visit'.")
+    st.subheader(T["product_desc"])
+    if 'current_description' in st.session_state and st.session_state.image_mode != "Default":
+        st.write(st.session_state.current_description)
+    else:
+        st.info(T["hint_text"])
 
-    st.caption(f"✨ Experience customized for {current_segment}")
+st.caption(f"{T['mode_caption']} {st.session_state.user_segment_display}")
