@@ -6,9 +6,7 @@ from groq import Groq
 
 # --- 1. КОНФІГУРАЦІЯ ---
 st.set_page_config(
-    page_title="AI Brand Chameleon",
-    layout="wide",
-    initial_sidebar_state="expanded"
+    page_title="AI Brand Chameleon", layout="wide", initial_sidebar_state="expanded"
 )
 load_dotenv()
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
@@ -35,12 +33,9 @@ LANG_PACK = {
         "interest": "Інтерес:",
         "detected_style": "Обраний стиль для сайту:",
         "mode_caption": "Поточний режим відображення:",
-        "products": {
-            "Chair": "Дизайнерське крісло",
-            "Table": "Мінімалістичний стіл"
-        },
+        "products": {"Chair": "Дизайнерське крісло", "Table": "Мінімалістичний стіл"},
         "interests": ["Дзен-дизайн", "Функціональність", "Люксовий лофт"],
-        "countries": ["Токіо, Японія", "Берлін, Німеччина", "Мілан, Італія"]
+        "countries": ["Токіо, Японія", "Берлін, Німеччина", "Мілан, Італія"],
     },
     "EN": {
         "store_title": "Smart Store",
@@ -61,13 +56,10 @@ LANG_PACK = {
         "interest": "Interest:",
         "detected_style": "Selected style for site:",
         "mode_caption": "Current display mode:",
-        "products": {
-            "Chair": "Designer Chair",
-            "Table": "Minimalist Table"
-        },
+        "products": {"Chair": "Designer Chair", "Table": "Minimalist Table"},
         "interests": ["Zen design", "Functionality", "Luxury loft"],
-        "countries": ["Tokyo, Japan", "Berlin, Germany", "Milan, Italy"]
-    }
+        "countries": ["Tokyo, Japan", "Berlin, Germany", "Milan, Italy"],
+    },
 }
 
 # --- 3. КАТАЛОГ ТОВАРІВ ---
@@ -78,8 +70,8 @@ catalog = {
             "Default": "assets/chair_white.jpg",
             "West": "assets/chair_west.jpg",
             "East": "assets/chair_east.jpg",
-            "Asia": "assets/chair_asia.jpg"
-        }
+            "Asia": "assets/chair_asia.jpg",
+        },
     },
     "Table": {
         "price": "$350",
@@ -87,9 +79,9 @@ catalog = {
             "Default": "assets/table_white.jpg",
             "West": "assets/table_west.jpg",
             "East": "assets/table_east.jpg",
-            "Asia": "assets/table_asia.jpg"
-        }
-    }
+            "Asia": "assets/table_asia.jpg",
+        },
+    },
 }
 
 
@@ -97,7 +89,10 @@ catalog = {
 def call_llama(system_prompt, user_prompt):
     try:
         chat_completion = client.chat.completions.create(
-            messages=[{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}],
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
             model="llama-3.3-70b-versatile",
         )
         return chat_completion.choices[0].message.content
@@ -106,13 +101,13 @@ def call_llama(system_prompt, user_prompt):
 
 
 # --- 5. SESSION STATE ---
-if 'lang' not in st.session_state:
+if "lang" not in st.session_state:
     st.session_state.lang = "UA"
-if 'image_mode' not in st.session_state:
+if "image_mode" not in st.session_state:
     st.session_state.image_mode = "Default"
-if 'user_segment_display' not in st.session_state:
+if "user_segment_display" not in st.session_state:
     st.session_state.user_segment_display = "Default"
-if 'visitor_data' not in st.session_state:
+if "visitor_data" not in st.session_state:
     st.session_state.visitor_data = None
 
 T = LANG_PACK[st.session_state.lang]
@@ -133,11 +128,11 @@ with col1:
         options=list(catalog.keys()),
         format_func=lambda x: LANG_PACK[st.session_state.lang]["products"][x],
         key="selected_item",
-        label_visibility="collapsed"
+        label_visibility="collapsed",
     )
 
 # --- 7. СКИДАННЯ СТАНУ ПРИ ЗМІНІ ТОВАРУ ---
-if 'previous_product' not in st.session_state:
+if "previous_product" not in st.session_state:
     st.session_state.previous_product = current_key
 
 if st.session_state.previous_product != current_key:
@@ -145,9 +140,9 @@ if st.session_state.previous_product != current_key:
     st.session_state.image_mode = "Default"
     st.session_state.user_segment_display = "Default"
     st.session_state.visitor_data = None
-    if 'current_description' in st.session_state:
+    if "current_description" in st.session_state:
         del st.session_state.current_description
-    if 'current_bot_msg' in st.session_state:
+    if "current_bot_msg" in st.session_state:
         del st.session_state.current_bot_msg
     st.rerun()
 
@@ -157,7 +152,7 @@ with st.sidebar:
         "🌐 Language / Мова",
         options=["UA", "EN"],
         index=0 if st.session_state.lang == "UA" else 1,
-        horizontal=True
+        horizontal=True,
     )
 
     if selected_lang != st.session_state.lang:
@@ -165,9 +160,9 @@ with st.sidebar:
         st.session_state.image_mode = "Default"
         st.session_state.user_segment_display = "Default"
         st.session_state.visitor_data = None
-        if 'current_description' in st.session_state:
+        if "current_description" in st.session_state:
             del st.session_state.current_description
-        if 'current_bot_msg' in st.session_state:
+        if "current_bot_msg" in st.session_state:
             del st.session_state.current_bot_msg
         st.rerun()
 
@@ -182,7 +177,7 @@ with st.sidebar:
             "name": ["Yuki", "Alex", "Elena"][idx],
             "loc_raw": ["Tokyo", "Berlin", "Milan"][idx],
             "loc": T["countries"][idx],
-            "interest": T["interests"][idx]
+            "interest": T["interests"][idx],
         }
         st.session_state.visitor_data = visitor
 
@@ -203,30 +198,39 @@ with st.sidebar:
             # ШІ гарантовано бере Стіл, бо селектбокс відпрацював вище за кнопку!
             prod_name_for_ai = T["products"][current_key]
 
-            ai_lang_instruction = "Ukrainian language кирилицею" if st.session_state.lang == "UA" else "English language"
+            ai_lang_instruction = (
+                "Ukrainian language кирилицею"
+                if st.session_state.lang == "UA"
+                else "English language"
+            )
 
             st.session_state.current_description = call_llama(
                 f"You are an expert copywriter fluent in {ai_lang_instruction}.",
-                f"Write exactly 2 sentences describing the benefits of {prod_name_for_ai} for a customer who loves {seg_text} style. Write strictly in {ai_lang_instruction}. No characters from other languages."
+                f"Write exactly 2 sentences describing the benefits of {prod_name_for_ai} for a customer who loves {seg_text} style. Write strictly in {ai_lang_instruction}. No characters from other languages.",
             )
 
             st.session_state.current_bot_msg = call_llama(
                 f"You are a polite store assistant speaking {ai_lang_instruction}.",
-                f"Write exactly 1 short welcoming sentence for a customer looking at {prod_name_for_ai} in {seg_text} style. Language: {ai_lang_instruction}."
+                f"Write exactly 1 short welcoming sentence for a customer looking at {prod_name_for_ai} in {seg_text} style. Language: {ai_lang_instruction}.",
             )
         st.rerun()
 
     if st.session_state.visitor_data:
         v = st.session_state.visitor_data
         st.info(
-            f"**{T['visitor']}** {v['name']}\n\n**{T['location']}** {v['loc']}\n\n**{T['interest']}** {v['interest']}")
-        st.success(f"**{T['detected_style']}**\n{st.session_state.user_segment_display}")
+            f"**{T['visitor']}** {v['name']}\n\n**{T['location']}** {v['loc']}\n\n**{T['interest']}** {v['interest']}"
+        )
+        st.success(
+            f"**{T['detected_style']}**\n{st.session_state.user_segment_display}"
+        )
 
 # --- 9. ВІДОБРАЖЕННЯ ГРАФІКИ ТА ПРАВОЇ КОЛОНКИ ---
 with col1:
     # Малюємо картинку (вона стоїть під селектбоксом, який ми оголосили в секції 6)
     product_data = catalog[current_key]
-    img_path = product_data["images"].get(st.session_state.image_mode, product_data["images"]["Default"])
+    img_path = product_data["images"].get(
+        st.session_state.image_mode, product_data["images"]["Default"]
+    )
     st.image(img_path, use_container_width=True)
 
 with col2:
@@ -237,13 +241,19 @@ with col2:
 
     # BRAND VOICE
     st.subheader(T["ai_consultant"])
-    if 'current_bot_msg' in st.session_state and st.session_state.image_mode != "Default":
+    if (
+        "current_bot_msg" in st.session_state
+        and st.session_state.image_mode != "Default"
+    ):
         st.chat_message("assistant").write(st.session_state.current_bot_msg)
     else:
         st.caption(T["waiting_sim"])
 
     st.subheader(T["product_desc"])
-    if 'current_description' in st.session_state and st.session_state.image_mode != "Default":
+    if (
+        "current_description" in st.session_state
+        and st.session_state.image_mode != "Default"
+    ):
         st.write(st.session_state.current_description)
     else:
         st.info(T["hint_text"])
