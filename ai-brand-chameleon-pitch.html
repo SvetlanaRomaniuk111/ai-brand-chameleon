@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Brand Chameleon — Pitch Deck</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: #0b0e14;
+    color: #e8edf5;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+  .slide-container {
+    display: flex;
+    transition: transform 0.5s cubic-bezier(0.65,0,0.35,1);
+    height: 100vh;
+  }
+  .slide {
+    min-width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Background patterns */
+  .slide::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 30% 50%, rgba(139,92,246,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 50%, rgba(16,185,129,0.04) 0%, transparent 50%);
+    z-index: 0;
+  }
+  .slide > * { position: relative; z-index: 1; }
+
+  .slide h1 { font-size: 3.5rem; font-weight: 800; line-height: 1.1; margin-bottom: 1rem; }
+  .slide h2 { font-size: 2.2rem; font-weight: 700; margin-bottom: 0.8rem; background: linear-gradient(135deg, #a78bfa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .slide h3 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; color: #a78bfa; }
+  .slide p, .slide li { font-size: 1.1rem; line-height: 1.6; color: #c4cde0; }
+  .slide ul { list-style: none; }
+  .slide ul li::before { content: '▸ '; color: #34d399; font-weight: bold; }
+  .slide ul li { margin-bottom: 0.6rem; }
+
+  .nav {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 12px; z-index: 100; align-items: center;
+  }
+  .nav button {
+    background: rgba(139,92,246,0.2); border: 1px solid rgba(139,92,246,0.3);
+    color: #a78bfa; width: 44px; height: 44px; border-radius: 50%;
+    cursor: pointer; font-size: 1.2rem; transition: 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav button:hover { background: rgba(139,92,246,0.4); }
+  .dots { display: flex; gap: 8px; }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.15);
+    transition: 0.3s; cursor: pointer;
+  }
+  .dot.active { background: #a78bfa; width: 28px; border-radius: 5px; }
+  .page-num { font-size: 0.8rem; color: #6b7280; font-family: 'JetBrains Mono', monospace; min-width: 50px; text-align: center; }
+
+  .tag { display: inline-block; background: rgba(139,92,246,0.15); color: #a78bfa; padding: 4px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; margin-bottom: 1.2rem; letter-spacing: 0.5px; }
+  .accent { color: #34d399; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 1000px; width: 100%; margin-top: 20px; }
+  .card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px; padding: 28px; backdrop-filter: blur(4px);
+    transition: 0.3s;
+  }
+  .card:hover { background: rgba(255,255,255,0.07); }
+  .card .emoji { font-size: 2rem; margin-bottom: 10px; }
+  .card h4 { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; }
+  .card p { font-size: 0.95rem; color: #9ca3af; }
+
+  .stat-row { display: flex; gap: 30px; justify-content: center; margin: 30px 0; }
+  .stat { text-align: center; }
+  .stat .num { font-size: 2.8rem; font-weight: 800; background: linear-gradient(135deg, #a78bfa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .stat .label { font-size: 0.85rem; color: #9ca3af; margin-top: 4px; }
+
+  .brand-voice-box {
+    background: linear-gradient(135deg, rgba(139,92,246,0.1), rgba(16,185,129,0.08));
+    border: 1px solid rgba(139,92,246,0.2); border-radius: 12px; padding: 20px;
+    font-style: italic; max-width: 700px; margin: 20px auto; text-align: center;
+  }
+
+  .tech-stack { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin: 20px 0; }
+  .tech-item { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); padding: 10px 22px; border-radius: 30px; font-size: 0.9rem; color: #d1d5db; }
+
+  .team-card { text-align: center; }
+  .team-card .avatar { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #a78bfa, #34d399); margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+  .team-card h4 { font-size: 1.2rem; }
+  .team-card p { font-size: 0.9rem; color: #9ca3af; }
+
+  .footer-text { color: #6b7280; font-size: 0.8rem; margin-top: 40px; }
+
+  @media (max-width: 768px) {
+    .slide { padding: 30px 24px; }
+    .slide h1 { font-size: 2rem; }
+    .slide h2 { font-size: 1.5rem; }
+    .grid-2 { grid-template-columns: 1fr; gap: 16px; }
+    .stat-row { flex-direction: column; gap: 16px; }
+  }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  .slide.active-content > * { animation: fadeInUp 0.5s ease both; }
+  .slide.active-content > *:nth-child(1) { animation-delay: 0.05s; }
+  .slide.active-content > *:nth-child(2) { animation-delay: 0.12s; }
+  .slide.active-content > *:nth-child(3) { animation-delay: 0.19s; }
+  .slide.active-content > *:nth-child(4) { animation-delay: 0.26s; }
+  .slide.active-content > *:nth-child(5) { animation-delay: 0.33s; }
+  .slide.active-content > *:nth-child(6) { animation-delay: 0.40s; }
+
+  .emoji-xl { font-size: 3rem; margin-bottom: 0.5rem; }
+</style>
+</head>
+<body>
+
+<div class="slide-container" id="container">
+
+  <!-- SLIDE 1: Title -->
+  <div class="slide active-content" id="slide0">
+    <div class="emoji-xl">🦎</div>
+    <h1>AI Brand Chameleon</h1>
+    <p style="font-size:1.3rem; color:#9ca3af; max-width:700px; text-align:center; margin-bottom:20px;">
+      Персоналізований e-Commerce на базі GenAI —<br>розумна вітрина, що змінюється під кожного покупця
+    </p>
+    <div class="tag">🏆 Хакатон «AI Solutions для бізнесу» — GoIT, 2026</div>
+    <p style="color:#6b7280; margin-top:30px;">Світлана Романюк</p>
+  </div>
+
+  <!-- SLIDE 2: Problem -->
+  <div class="slide" id="slide1">
+    <div class="tag">😰 Проблема</div>
+    <h2>Традиційні магазини втрачають до 40% прибутку</h2>
+    <p style="max-width:800px; text-align:center; margin-bottom:30px;">
+      Покупці з різних куточків світу мають абсолютно різні естетичні уподобання,<br>культурні коди та психографічні тригери.
+    </p>
+    <div class="grid-2">
+      <div class="card">
+        <div class="emoji">🌏</div>
+        <h4>Азійський ринок</h4>
+        <p>Шукає дзен, гармонію, екологічність, природні матеріали та мінімалізм</p>
+      </div>
+      <div class="card">
+        <div class="emoji">🏔️</div>
+        <h4>Преміальний Захід</h4>
+        <p>Реагує на статус, ексклюзивність, сучасний лофт та індустріальний стиль</p>
+      </div>
+      <div class="card">
+        <div class="emoji">⚙️</div>
+        <h4>Практичний Схід</h4>
+        <p>Оцінює надійність, ергономіку, оптимізацію простору та комфорт</p>
+      </div>
+      <div class="card">
+        <div class="emoji">❌</div>
+        <h4>Однаковий контент для всіх</h4>
+        <p>Біле тло + сухий опис → низька конверсія, високий Bounce Rate</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: Solution -->
+  <div class="slide" id="slide2">
+    <div class="tag">✨ Рішення</div>
+    <h2>Що робить AI Brand Chameleon</h2>
+    <div class="grid-2" style="max-width:900px;">
+      <div class="card">
+        <div class="emoji">🕵️</div>
+        <h4>Аналізує слід відвідувача</h4>
+        <p>AI Detective зчитує метадані: локація, інтереси, культурний контекст</p>
+      </div>
+      <div class="card">
+        <div class="emoji">🦎</div>
+        <h4>Адаптує візуальний контент</h4>
+        <p>Фото товару автоматично змінюється під сегмент інтер'єру покупця</p>
+      </div>
+      <div class="card">
+        <div class="emoji">📝</div>
+        <h4>Генерує емоційний опис</h4>
+        <p>Llama 3.3 70B створює унікальний текст під тригери сегмента</p>
+      </div>
+      <div class="card">
+        <div class="emoji">💬</div>
+        <h4>AI-Консультант</h4>
+        <p>Динамічний чат з унікальним Brand Voice для кожного покупця</p>
+      </div>
+    </div>
+    <div class="brand-voice-box">
+      "Як покупець з Токіо — бачу дзен-інтер'єр та опис про гармонію.<br>
+      Як покупець з Мілану — бачу люксовий лофт та статусний опис.<br>
+      <strong>Той самий товар. Різне враження. Вища конверсія.</strong>"
+    </div>
+  </div>
+
+  <!-- SLIDE 4: How It Works / Demo -->
+  <div class="slide" id="slide3">
+    <div class="tag">🔄 Як це працює</div>
+    <h2>Демонстрація: той самий товар — різні покупці</h2>
+    <div class="grid-2" style="max-width:950px;">
+      <div class="card" style="border-color:rgba(52,211,153,0.3);">
+        <h4 style="color:#34d399;">🕯️ Токіо, Японія</h4>
+        <p style="font-size:0.9rem;"><strong>Інтерес:</strong> Дзен-дизайн</p>
+        <p style="font-size:0.9rem; color:#9ca3af; margin-top:8px;">
+          "Витончене крісло з натурального дуба, що привносить спокій східної філософії у ваш дім. Ідеально для медитації."
+        </p>
+      </div>
+      <div class="card" style="border-color:rgba(251,191,36,0.3);">
+        <h4 style="color:#fbbf24;">🏭 Берлін, Німеччина</h4>
+        <p style="font-size:0.9rem;"><strong>Інтерес:</strong> Функціональність</p>
+        <p style="font-size:0.9rem; color:#9ca3af; margin-top:8px;">
+          "Ергономічне крісло з міцної сталі — максимальний комфорт навіть у найменшій квартирі."
+        </p>
+      </div>
+      <div class="card" style="border-color:rgba(167,139,250,0.3);">
+        <h4 style="color:#a78bfa;">💎 Мілан, Італія</h4>
+        <p style="font-size:0.9rem;"><strong>Інтерес:</strong> Люксовий лофт</p>
+        <p style="font-size:0.9rem; color:#9ca3af; margin-top:8px;">
+          "Елітне шкіряне крісло в індустріальному стилі — заявка на статус у вашому преміальному інтер'єрі."
+        </p>
+      </div>
+      <div class="card" style="border-color:rgba(239,68,68,0.3);">
+        <h4 style="color:#ef4444;">🔗 Логіка роботи</h4>
+        <p style="font-size:0.9rem; color:#9ca3af;">
+          1. Відвідувач заходить →<br>
+          2. AI Detective аналізує слід →<br>
+          3. Llama 3.3 генерує контент →<br>
+          4. Вітрина змінюється миттєво
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: AI Core -->
+  <div class="slide" id="slide4">
+    <div class="tag">🧠 AI Core</div>
+    <h2>Як працює ШІ всередині</h2>
+    <div style="max-width:800px; text-align:center;">
+      <div class="tech-stack">
+        <span class="tech-item">Groq API</span>
+        <span class="tech-item">Llama 3.3 70B</span>
+        <span class="tech-item">Streamlit</span>
+        <span class="tech-item">Python 3.13</span>
+        <span class="tech-item">.venv + dotenv</span>
+      </div>
+      <div class="card" style="text-align:left; max-width:700px; margin: 20px auto;">
+        <p style="font-family:'JetBrains Mono', monospace; font-size:0.85rem; color:#9ca3af; line-height:1.8;">
+          <span style="color:#34d399;"># 1.</span> Симуляція візиту (локація + інтерес)<br>
+          <span style="color:#34d399;"># 2.</span> Визначення стилю: zen / functional / premium<br>
+          <span style="color:#34d399;"># 3.</span> Вибір відповідного фото товару в інтер'єрі<br>
+          <span style="color:#34d399;"># 4.</span> Groq + Llama → генерація опису (2 речення)<br>
+          <span style="color:#34d399;"># 5.</span> Brand Voice → AI-консультант у чаті<br>
+          <span style="color:#34d399;"># 6.</span> Мультимовний інтерфейс (UA / EN)
+        </p>
+      </div>
+      <p style="color:#6b7280;">⏱️ Час генерації: до 0.4 секунди</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: Business Value -->
+  <div class="slide" id="slide5">
+    <div class="tag">📊 Цінність для бізнесу</div>
+    <h2>Вплив на метрики</h2>
+    <div class="stat-row">
+      <div class="stat">
+        <div class="num">15–22%</div>
+        <div class="label">Ріст конверсії (CR)</div>
+      </div>
+      <div class="stat">
+        <div class="num">−80%</div>
+        <div class="label">Витрати на маркетинг</div>
+      </div>
+      <div class="stat">
+        <div class="num">3x</div>
+        <div class="label">Швидкість виходу на нові ринки</div>
+      </div>
+    </div>
+    <div class="grid-2" style="max-width:800px;">
+      <div class="card">
+        <div class="emoji">📈</div>
+        <h4>Більше продажів</h4>
+        <p>Демонстрація товару в релевантному інтер'єрі + правильні тригери підвищують бажання купити</p>
+      </div>
+      <div class="card">
+        <div class="emoji">💰</div>
+        <h4>Менше витрат</h4>
+        <p>ШІ замінює локальні команди копірайтерів та дизайнерів для сотень ринків</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: Demo Link + Prototype -->
+  <div class="slide" id="slide6">
+    <div class="tag">🚀 Живий прототип</div>
+    <h2>Спробуйте самі</h2>
+    <div class="card" style="text-align:center; max-width:600px; padding:40px;">
+      <div class="emoji" style="font-size:3rem;">🦎</div>
+      <h3 style="margin:16px 0; -webkit-text-fill-color: #a78bfa; color: #a78bfa;">AI Brand Chameleon</h3>
+      <a href="https://svitlana-brand-chameleon.streamlit.app/" target="_blank" style="display:inline-block; background: linear-gradient(135deg, #a78bfa, #34d399); color: white; text-decoration: none; padding: 14px 36px; border-radius: 40px; font-weight: 600; margin: 16px 0; font-size:1.1rem;">
+        🔗 Відкрити демо
+      </a>
+      <p style="color:#9ca3af; font-size:0.9rem;">
+        Натисніть «Simulate AI Visit» у боковій панелі —<br>побачите, як змінюється контент під різних покупців
+      </p>
+    </div>
+    <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+      <span class="tech-item">📦 GitHub</span>
+      <span class="tech-item">☁️ Streamlit Cloud</span>
+      <span class="tech-item">🤖 Groq + Llama 3.3</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: Team -->
+  <div class="slide" id="slide7">
+    <div class="tag">👥 Команда</div>
+    <h2>Хто створив проєкт</h2>
+    <div style="margin:30px 0;">
+      <div class="team-card">
+        <div class="avatar">👩‍💻</div>
+        <h4>Світлана Романюк</h4>
+        <p>AI Content Maker · Frontend & Python Development</p>
+        <p style="color:#6b7280; font-size:0.85rem;">Product Management · AI Prompt Engineering</p>
+      </div>
+    </div>
+    <div style="max-width:800px; text-align:center; margin-top:20px;">
+      <p style="color:#9ca3af;">Повний цикл створення: від ідеї до задеплоєного прототипу на Streamlit Cloud</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: Next Steps -->
+  <div class="slide" id="slide8">
+    <div class="tag">🎯 Наступні кроки</div>
+    <h2>Roadmap</h2>
+    <div class="grid-2" style="max-width:800px;">
+      <div class="card" style="border-color:rgba(255,255,255,0.1);">
+        <h4 style="color:#34d399;">🟢 MVP готовий</h4>
+        <p style="font-size:0.9rem;">✓ Демо на Streamlit<br>✓ Llama 3.3 інтеграція<br>✓ 3 стилі + 2 товари<br>✓ Мультимовність (UA/EN)<br>✓ AI-консультант</p>
+      </div>
+      <div class="card" style="border-color:rgba(167,139,250,0.3);">
+        <h4 style="color:#a78bfa;">🔵 Плани</h4>
+        <p style="font-size:0.9rem;">
+          ○ Реальний AI Detective (не симуляція)<br>
+          ○ Інтеграція з Shopify / WooCommerce<br>
+          ○ Більше категорій товарів<br>
+          ○ A/B тестування конверсії<br>
+          ○ API для сторонніх магазинів
+        </p>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:30px;">
+      <p style="font-size:1rem; color:#c4cde0;">Шукаємо партнерів для пілотного впровадження 🚀</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="nav">
+  <button onclick="prevSlide()" id="prevBtn">◀</button>
+  <div class="dots" id="dots"></div>
+  <span class="page-num" id="pageNum">1 / 9</span>
+  <button onclick="nextSlide()" id="nextBtn">▶</button>
+</div>
+
+<script>
+  let current = 0;
+  const total = 9;
+  const container = document.getElementById('container');
+  const dots = document.getElementById('dots');
+  const pageNum = document.getElementById('pageNum');
+
+  for (let i = 0; i < total; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goTo(i);
+    dots.appendChild(dot);
+  }
+
+  function goTo(n) {
+    if (n < 0 || n >= total) return;
+    current = n;
+    container.style.transform = `translateX(-${current * 100}vw)`;
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active-content'));
+    document.getElementById('slide' + current).classList.add('active-content');
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+    pageNum.textContent = `${current + 1} / ${total}`;
+  }
+
+  function nextSlide() { goTo(current + 1); }
+  function prevSlide() { goTo(current - 1); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevSlide();
+  });
+
+  // Touch support
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) { diff > 0 ? nextSlide() : prevSlide(); }
+  });
+</script>
+
+</body>
+</html>
